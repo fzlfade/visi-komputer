@@ -1,0 +1,10 @@
+Computer Vision - Pertemuan 10
+Universitas Tidar (revan@untidar.ac.id)
+
+TUGAS
+
+1. Berdasarkan tugas minggu lalu, buat perbandingan mengenai metode dan hasil menggunakan training from scratch dan transfer learning
+2. Cari data image classification di Kaggle
+3. Lakukan image classification dengan menggunakan transfer learning minimal 2 metode
+4. Lakukan evaluasi dengan menghitung accuracy, precision, recall dan F1-score
+5. Buat report perbandingan hasil dari 2 metode
