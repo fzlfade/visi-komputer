@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Rencana Proyek: Inspeksi Keterbacaan BIB Pelari</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 17mm 20mm 17mm;
+    @bottom-left { content: "Rencana Proyek Akhir Visi Komputer: Inspeksi Keterbacaan BIB"; font: 8pt "Segoe UI", sans-serif; color: #6b7686; }
+    @bottom-right { content: "Halaman " counter(page) " dari " counter(pages); font: 8pt "Segoe UI", sans-serif; color: #6b7686; }
+  }
+  :root { --ink: #1b2430; --muted: #556070; --accent: #1f3a5f; --line: #c9d1db; --tint: #f2f5f9; }
+  * { box-sizing: border-box; }
+  body { font: 10pt/1.5 "Segoe UI", Calibri, sans-serif; color: var(--ink); margin: 0; }
+  .eyebrow { font-size: 8.5pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+  h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 6px; }
+  .lede { color: var(--muted); margin: 0 0 4px; }
+  .meta { font-size: 9pt; color: var(--muted); margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2.5px solid var(--accent); }
+  h2 { font-size: 13pt; margin: 15px 0 7px; padding-bottom: 4px; border-bottom: 1px solid var(--line); break-after: avoid; }
+  h2 .n { color: var(--accent); margin-right: 6px; }
+  h3 { font-size: 10.5pt; margin: 12px 0 4px; break-after: avoid; }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.3pt; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th { background: var(--accent); color: #fff; text-align: left; padding: 5px 8px; font-weight: 600; }
+  td { border: 1px solid var(--line); padding: 4.5px 8px; vertical-align: top; }
+  td:first-child { font-weight: 600; width: 24%; }
+  table.wide-first td:first-child { width: 18%; }
+  table.three td:first-child { width: 22%; }
+  code { font: 8.8pt Consolas, monospace; background: var(--tint); padding: 0 3px; border-radius: 2px; }
+  .box { border: 1px solid var(--accent); background: var(--tint); padding: 9px 12px; margin: 8px 0 12px; break-inside: avoid; }
+  .box h3 { margin-top: 0; }
+  .box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+  .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 10px; }
+  .levels div { border: 1px solid var(--line); padding: 8px 10px; font-size: 9.3pt; }
+  .levels b { display: block; color: var(--accent); margin-bottom: 2px; }
+  .k { font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<p class="eyebrow">Proyek Akhir Visi Komputer · Universitas Tidar</p>
+<h1>Rencana Proyek: Inspeksi Keterbacaan Nomor Dada (BIB) pada Foto Lomba Lari</h1>
+<p class="lede">Kasus, aturan pelabelan, strategi data, alur Komponen A sampai F, risiko, dan pembagian tugas untuk kelompok 4 orang.</p>
+<p class="meta">Disusun oleh Faizal Deshta Nugraha (2340506065) · Tema soal: Sistem Inspeksi Visual Otomatis, Metode Klasik vs Deep Learning</p>
+
+<h2><span class="n">1.</span>Kasus dan Masalah</h2>
+<p>Sesudah lomba lari, fotografer resmi bisa menghasilkan ribuan foto. Peserta mencari fotonya dengan mengetik nomor BIB, jadi setiap foto perlu ditandai nomor BIB pelari di dalamnya. Foto yang BIB-nya tertutup tangan, terlipat, blur, atau terlalu kecil tidak bisa ditandai otomatis, sehingga panitia harus memilahnya satu per satu.</p>
+<p>Kita membangun sistem yang memeriksa potongan gambar tiap pelari dan memutuskan apakah BIB-nya <b>bisa dibaca</b> atau <b>tidak</b>. Potongan yang lolos bisa langsung diteruskan ke pembacaan nomor, sedangkan yang tidak lolos dikirim ke pengecekan manual. Kasus yang sama dikerjakan dengan tiga level pendekatan:</p>
+<div class="levels">
+  <div><b>Pengolahan citra klasik</b>Ruang warna, thresholding, morfologi, dan kontur untuk menemukan kertas BIB, lalu aturan sederhana untuk menilai keterbacaannya.</div>
+  <div><b>Machine learning klasik</b>Fitur buatan tangan (HOG, LBP, warna, fitur hasil kontur) dengan SVM dan Random Forest.</div>
+  <div><b>Deep learning</b>MobileNetV2 untuk klasifikasi terbaca atau tidak, dan YOLOv8n untuk mendeteksi kotak BIB.</div>
+</div>
+<div class="box">
+  <h3>Kenapa bukan kelas "Pakai BIB vs Tanpa BIB"?</h3>
+  <p>Di foto lomba hampir semua pelari memakai BIB, jadi kelas "Tanpa BIB" terpaksa diambil dari foto di luar lomba. Model lalu berisiko belajar membedakan suasana lomba dan bukan lomba, bukan BIB-nya, dan akurasinya terlihat tinggi padahal menipu. Dengan kelas terbaca vs tidak terbaca, kedua kelas berasal dari foto lomba yang sama, sehingga perbedaan di antara keduanya memang ada di BIB. Pelari tanpa BIB tetap tercakup sebagai bagian kelas tidak terbaca.</p>
+</div>
+
+<h2><span class="n">2.</span>Definisi Kelas dan Aturan Pelabelan</h2>
+<p>Batas antarkelas harus ditulis jelas sebelum melabel, karena kasus setengah tertutup paling sering membuat label tidak konsisten.</p>
+<table class="three">
+  <thead><tr><th>Kelas</th><th>Masuk kelas ini jika</th></tr></thead>
+  <tbody>
+    <tr><td><code>terbaca</code></td><td>BIB menghadap kamera dan <b>semua digit nomor</b> bisa dibaca mata pada potongan pelari. Logo sponsor yang tertutup sebagian tidak masalah selama nomornya utuh.</td></tr>
+    <tr><td><code>tidak_terbaca</code></td><td>Minimal satu digit tidak bisa dibaca karena tertutup tangan, jaket, atau pelari lain; kertas terlipat atau miring parah; blur gerak; terlalu kecil karena jauh; atau pelari tidak memakai BIB sama sekali.</td></tr>
+    <tr><td>Dikeluarkan (bukan kelas)</td><td>Bukan pelari (penonton, panitia, atau salah deteksi seperti kerucut lalu lintas), badan terpotong lebih dari setengah, atau dua pelabel tetap tidak sepakat setelah berdiskusi. Jumlah yang dikeluarkan dicatat di laporan.</td></tr>
+  </tbody>
+</table>
+<p><span class="k">Cek konsistensi.</span> Dua anggota melabel 50 potongan yang sama secara terpisah, lalu hitung persentase kesepakatannya. Kalau di bawah 90%, perjelas aturan di tabel ini dan ulangi. Angka kesepakatan ini ikut masuk ke laporan sebagai bukti kualitas label.</p>
+
+<h2><span class="n">3.</span>Strategi Data</h2>
+<table>
+  <thead><tr><th>Aspek</th><th>Rencana</th></tr></thead>
+  <tbody>
+    <tr><td>Sumber utama</td><td>Foto lomba lari milik kelompok, minimal 60 foto asli. Pastikan dulu ke dosen bahwa foto event yang kita jepret sendiri dihitung sebagai "foto kelompok".</td></tr>
+    <tr><td>Potong per pelari</td><td>Satu foto lomba berisi banyak pelari. YOLOv8n pretrained (kelas <code>person</code> dari COCO) dipakai <b>hanya untuk memotong</b> tiap pelari, lalu potongan dengan tinggi di bawah 200 piksel dibuang karena angkanya sudah tidak terbaca di foto 608 × 912. Dari 300 foto didapat 788 potongan. Langkah ini dijelaskan di laporan sebagai persiapan data, terpisah dari Komponen F.</td></tr>
+    <tr><td>Target jumlah</td><td>Minimal 300 potongan, misalnya 180 <code>terbaca</code> dan 120 <code>tidak_terbaca</code>. Kalau kelas tidak terbaca kurang, tambah dari dataset publik (Roboflow Universe dengan kata kunci "race bib" atau "bib number", atau dataset RBNR). Catat sumber dan lisensi tiap dataset.</td></tr>
+    <tr><td>Ketidakseimbangan</td><td>Kelas terbaca kemungkinan lebih banyak. Tangani dengan split berstrata, <code>class_weight="balanced"</code> di SVM dan RF, bobot kelas pada loss CNN, dan laporkan F1 serta recall per kelas, bukan accuracy saja.</td></tr>
+    <tr><td>Pembagian data</td><td>70 / 15 / 15 dengan seed tetap (misalnya 42). Split dilakukan <b>per burst, bukan per foto atau per potongan</b>. Foto kita diambil beruntun (jeda median 0 detik), sehingga 300 foto hanya membentuk 38 burst dan pelari yang sama muncul di beberapa frame berturut-turut. Burst ditentukan dari jam EXIF (jeda lebih dari 3 detik = burst baru), lalu seluruh burst masuk ke satu split. Tanpa aturan ini, pelari yang sama bisa muncul di data latih dan data uji sekaligus. Data uji dikunci sejak awal.</td></tr>
+    <tr><td>Variasi kondisi</td><td>Pagi dengan cahaya dari belakang pelari, siang terik, area teduh, jarak dekat dan jauh, garis start yang padat dan lintasan yang sepi. Kondisi tiap foto dicatat di CSV supaya kegagalan bisa dikaitkan ke kondisinya.</td></tr>
+    <tr><td>Anotasi kotak BIB</td><td>Dibutuhkan untuk Komponen C (IoU) dan F (YOLO). Labeli kotak BIB di sekitar 150 potongan dengan Roboflow Annotate atau LabelImg (format YOLO), termasuk 20 potongan uji untuk evaluasi C.</td></tr>
+    <tr><td>Ukuran citra</td><td>Diubah ke 224 × 224 untuk model deep learning. Potongan asli tetap disimpan agar Komponen C dan D bisa memakai detail yang lebih tinggi.</td></tr>
+    <tr><td>Privasi</td><td>Foto berisi wajah dan nomor peserta sungguhan, sedangkan folder pengumpulan berakses terbuka. Blur wajah sebelum diunggah (Haar cascade OpenCV atau manual), dan unggah potongan, bukan foto utuh.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">4.</span>Alur Pengerjaan (Komponen A sampai F)</h2>
+<table class="wide-first">
+  <thead><tr><th>Komponen</th><th>Isi untuk kasus keterbacaan BIB</th></tr></thead>
+  <tbody>
+    <tr><td>A. Data dan eksplorasi</td><td>Contoh tiap kelas, distribusi kelas sebelum dan sesudah split, serta sebaran resolusi potongan. Analisis ruang warna: bandingkan kanal L (Lab), S dan V (HSV), dan grayscale. Dugaan awalnya, kertas BIB punya L tinggi dan S rendah, sedangkan baju berwarna punya S tinggi. Buktikan dengan histogram kanal <b>di dalam kotak BIB vs di luar kotak</b>, memakai anotasi kotak dari bagian 3.</td></tr>
+    <tr><td>B. Pra-pemrosesan</td><td>CLAHE pada kanal L untuk foto pagi yang gelap di bagian depan pelari, bilateral atau Gaussian filter untuk noise ISO tinggi, unsharp masking untuk mempertegas tepi angka, dan koreksi gamma untuk area teduh. Bukti: perbandingan sebelum dan sesudah, kontras RMS di area BIB, dan pengaruhnya ke F1 klasifier D di data validasi. Teknik yang tidak menaikkan F1 diakui di laporan.</td></tr>
+    <tr><td>C. Segmentasi dan deteksi klasik</td><td>Threshold Otsu atau adaptif pada kanal terpilih, closing morfologi supaya kertas yang terpotong angka menyatu, lalu kontur difilter berdasarkan luas relatif terhadap potongan, rasio aspek kotak, solidity, dan posisi di area dada. Hasilnya bounding box BIB. Evaluasi IoU ≥ 0,5 pada 20 potongan uji, ditambah jumlah deteksi palsu pada potongan pelari berbaju putih atau terang.<br><br>Dari C juga dibuat <b>aturan keterbacaan tanpa ML</b>: kotak ditemukan, luasnya cukup, dan di dalamnya ada beberapa komponen gelap seukuran digit. Aturan ini jadi baris pertama di tabel perbandingan.</td></tr>
+    <tr><td>D. Klasifikasi klasik</td><td>Fitur: HOG (pola digit dan tepi kertas), histogram LBP (tekstur), statistik warna HSV dan Lab, ditambah fitur dari C (ada kotak atau tidak, luas relatif kotak, jumlah komponen gelap di dalamnya). Klasifier: SVM RBF (cari C dan gamma) dan Random Forest (cari jumlah pohon dan kedalaman) di data validasi. Laporkan accuracy, precision, recall, F1, dan confusion matrix di data uji.</td></tr>
+    <tr><td>E. Transfer learning dan perbandingan</td><td>MobileNetV2 pretrained ImageNet: bekukan backbone, latih kepala klasifikasi, lalu opsional buka blok terakhir. Augmentasi yang dipakai: rotasi ±10°, perubahan kecerahan dan kontras, crop acak ringan.<br><br><b>Hindari flip horizontal dan blur kuat</b>, karena keduanya bisa mengubah label: angka yang dibalik atau dibuat blur bisa jadi tidak terbaca, padahal labelnya masih <code>terbaca</code>.<br><br>Sajikan kurva loss dan akurasi, metrik yang sama dengan D, dan tabel perbandingan (aturan C, SVM, RF, MobileNetV2) berisi F1, waktu latih, waktu inferensi per citra di CPU, kebutuhan data, dan kemudahan implementasi. Analisis minimal 5 salah prediksi lengkap dengan gambarnya.</td></tr>
+    <tr><td>F. Object detection</td><td>Fine-tune YOLOv8n untuk mendeteksi kotak BIB pada subset beranotasi (sekitar 150 potongan, 30 sampai 50 epoch, ukuran input 224 atau 320). Bandingkan langsung dengan C pada 20 potongan uji yang sama: IoU rata-rata, jumlah deteksi benar, deteksi palsu pada baju putih, dan waktu per citra.</td></tr>
+  </tbody>
+</table>
+<p><span class="k">Tidak wajib.</span> Membaca nomor dengan OCR (misalnya EasyOCR) di kotak hasil F hanya menarik untuk demo. Kerjakan kalau semua komponen wajib sudah selesai.</p>
+
+<h2><span class="n">5.</span>Risiko dan Cara Menanganinya</h2>
+<table class="three">
+  <thead><tr><th>Risiko</th><th>Tandanya</th><th>Penanganan</th></tr></thead>
+  <tbody>
+    <tr><td>Baju putih dianggap BIB</td><td>Banyak deteksi palsu di C</td><td>Filter posisi dan rasio aspek, wajibkan ada komponen digit di dalam kotak, dan bahas sebagai kasus gagal.</td></tr>
+    <tr><td>Kebocoran data antarsplit</td><td>Skor uji jauh di atas skor validasi</td><td>Split per burst foto beruntun, bukan per foto atau per potongan.</td></tr>
+    <tr><td>Label tidak konsisten di kasus batas</td><td>Kesepakatan pelabel di bawah 90%</td><td>Perjelas aturan di bagian 2 dan keluarkan kasus yang meragukan.</td></tr>
+    <tr><td>Kelas tidak seimbang</td><td>Accuracy tinggi, recall <code>tidak_terbaca</code> rendah</td><td>Bobot kelas, dan laporkan F1 per kelas.</td></tr>
+    <tr><td>Augmentasi mengubah label</td><td>F1 validasi turun setelah augmentasi ditambah</td><td>Tanpa flip horizontal dan tanpa blur kuat.</td></tr>
+    <tr><td>Data publik beda gaya dengan foto sendiri</td><td>Skor berbeda jauh antarsumber</td><td>Laporkan metrik terpisah per sumber data.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">6.</span>Pembagian Kerja (4 Orang)</h2>
+<table>
+  <thead><tr><th>Anggota dan peran</th><th>Tanggung jawab</th></tr></thead>
+  <tbody>
+    <tr><td>Orang 1 · Data dan pra-pemrosesan</td><td>Memotong pelari dari foto, melabel kelas (cek kesepakatan bersama Orang 2), blur wajah, split per burst dengan seed tetap, serta Komponen A dan B.</td></tr>
+    <tr><td>Orang 2 · Pipeline klasik</td><td>Anotasi kotak untuk 20 potongan uji dan sebagian data latih, serta Komponen C (termasuk aturan keterbacaan tanpa ML) dan D.</td></tr>
+    <tr><td>Orang 3 · Deep learning</td><td>Anotasi kotak sisanya untuk YOLO, serta Komponen E dan F.</td></tr>
+    <tr><td>Orang 4 · Evaluasi dan pelaporan</td><td>Tabel perbandingan, analisis minimal 5 salah prediksi, laporan PDF 6 sampai 8 halaman, slide maksimal 10 halaman, dan skenario demo (dibantu semua anggota).</td></tr>
+  </tbody>
+</table>
+
+<h3>Jadwal dua minggu</h3>
+<table class="three">
+  <thead><tr><th>Waktu</th><th>Target</th></tr></thead>
+  <tbody>
+    <tr><td>Hari 1 sampai 3</td><td>Potong pelari, label kelas, cek kesepakatan, blur wajah, split per burst, anotasi kotak BIB.</td></tr>
+    <tr><td>Hari 4 sampai 7</td><td>Komponen A, B, C, D, dan E dikerjakan paralel sesuai peran.</td></tr>
+    <tr><td>Hari 8 sampai 10</td><td>Komponen F, tabel perbandingan, analisis kesalahan.</td></tr>
+    <tr><td>Hari 11 sampai 14</td><td>Laporan, slide, latihan demo, dan menjalankan ulang notebook dari atas sampai bawah tanpa error.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">7.</span>Checklist Luaran</h2>
+<p>Semua berkas dikumpulkan dalam satu folder Google Drive berakses terbuka sebelum presentasi pertama dimulai.</p>
+<ol>
+  <li><b>Notebook (.ipynb):</b> Komponen A sampai F, bisa dijalankan ulang dari atas tanpa error, seed tetap, lengkap dengan keluaran sel dan penjelasan singkat tiap bagian.</li>
+  <li><b>Laporan PDF (6 sampai 8 halaman):</b> kasus dan masalah, deskripsi data (termasuk aturan label dan angka kesepakatan), metode tiap komponen, tabel hasil, analisis kesalahan, kesimpulan dan rekomendasi, pembagian kerja.</li>
+  <li><b>Slide (maksimal 10):</b> untuk presentasi dan demo 12 menit.</li>
+  <li><b>Daftar kontribusi dan peer assessment:</b> satu berkas per kelompok.</li>
+  <li><b>Tautan data dan repositori:</b> dataset potongan (wajah sudah diblur), file anotasi, CSV kondisi foto, dan kode.</li>
+</ol>
+
+<div class="box">
+  <h3>Catatan untuk semua anggota</h3>
+  <ul>
+    <li>Setiap anggota wajib paham seluruh alur, karena dosen bisa menunjuk siapa saja untuk menjelaskan bagian mana pun.</li>
+    <li>Hasil deep learning yang kalah dari metode klasik tetap sah selama dianalisis jujur.</li>
+    <li>Daftarkan topik "Inspeksi Keterbacaan BIB Pelari" ke ketua kelas supaya tidak bentrok dengan kelompok lain.</li>
+  </ul>
+</div>
+
+</body>
+</html>
